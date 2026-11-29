@@ -359,6 +359,170 @@
         "data"
       ],
       "addedAt": "2026-11-18"
+    },
+    {
+      "id": "x402-package-advisories",
+      "name": "Package Advisories and China Workday",
+      "tagline": "Known vulnerabilities for an exact package version (OSV.dev), plus mainland China workday checks",
+      "description": "package_advisories returns the known advisories (CVE, GHSA, PYSEC, GO, RUSTSEC) for one exact npm, PyPI, Go, crates.io or Maven package version from OSV.dev, with CVSS, affected ranges, fixed versions and links. cn_workday_check says whether a date is a working day in mainland China under State Council holiday notices, including makeup workdays. Unpaid calls return a payment link { url, status: 402, challenge } paid over x402 in USDC on Base.",
+      "author": "walkley",
+      "github": "https://github.com/walkley/x402-content-site",
+      "endpoint": "https://mvqz0m8d6g.execute-api.ap-northeast-1.amazonaws.com/paid",
+      "listingType": "live",
+      "trialSupported": false,
+      "chains": ["base"],
+      "tools": [
+        {
+          "name": "package_advisories",
+          "description": "Known advisories for one exact npm, PyPI, Go, crates.io or Maven package version (OSV.dev)",
+          "priceUsdt": 0.005
+        },
+        {
+          "name": "cn_workday_check",
+          "description": "Is a date a working day in mainland China (State Council notices); $0.003 per date, $0.005 for a date range",
+          "priceUsdt": 0.003
+        }
+      ],
+      "tags": [
+        "security",
+        "vulnerabilities",
+        "dependencies",
+        "developer-tools",
+        "calendar",
+        "china",
+        "x402"
+      ],
+      "addedAt": "2026-11-24"
+    },
+    {
+      "id": "x402-web3-fin-gateway",
+      "name": "x402 Web3 & Financial Security Gateway",
+      "tagline": "7 deterministic Web3 security & financial audit tools paid per call in Base USDC",
+      "description": "Multichain wallet/contract address validation (8 chains), Base & Solana token honeypot and rug-pull scanning, raw EVM calldata decoding, EIP-712 typed-data signature auditing, CJK CSV mojibake repair, multi-page table extraction to XLSX, and integer statement-invoice reconciliation. 0% middleman fee on Base Mainnet USDC.",
+      "author": "2848823170",
+      "github": "https://github.com/2848823170/x402-web3-fin-gateway",
+      "endpoint": "https://x402-web3-fin-gateway.vercel.app",
+      "listingType": "live",
+      "trialSupported": false,
+      "chains": ["base"],
+      "tools": [
+        {
+          "name": "validate_multichain_address",
+          "description": "Validate and normalize wallet/contract addresses across EVM, Tron, Bitcoin, Solana, TON, XRPL, Cosmos, and Stacks",
+          "priceUsdt": 0.01
+        },
+        {
+          "name": "decode_and_audit_evm_calldata",
+          "description": "Decode raw EVM hex calldata and flag unlimited approvals, Permit2, zero-minOut swaps, and DELEGATECALL risks",
+          "priceUsdt": 0.01
+        },
+        {
+          "name": "audit_eip712_signature_payload",
+          "description": "Audit off-chain eth_signTypedData_v4 payloads (Permit, Permit2, Seaport, EIP-3009, SafeTx) before signing",
+          "priceUsdt": 0.01
+        },
+        {
+          "name": "repair_cjk_csv_mojibake",
+          "description": "Repair GB18030/GBK/Big5/Shift-JIS/UTF-16 CSV mojibake and neutralize OWASP formula injection",
+          "priceUsdt": 0.01
+        },
+        {
+          "name": "extract_and_clean_pdf_tables_to_xlsx",
+          "description": "Extract and stitch multi-page PDF/HTML/Markdown tables into OpenXML XLSX, Markdown, and CSV",
+          "priceUsdt": 0.02
+        },
+        {
+          "name": "reconcile_statements_and_invoices",
+          "description": "Reconcile payment statements against electronic invoices using exact micro-unit math into JSON and XLSX",
+          "priceUsdt": 0.02
+        },
+        {
+          "name": "scan_token_rug_risk",
+          "description": "Scan Base ERC-20 and Solana SPL/Token-2022 tokens for proxies, unrenounced owner, LP depth, and honeypot traps",
+          "priceUsdt": 0.01
+        }
+      ],
+      "tags": ["security", "crypto", "defi", "finance", "audit", "x402"],
+      "addedAt": "2026-11-24"
+    },
+    {
+      "id": "atlasdata-agent-tools",
+      "name": "AtlasData Agent Tools",
+      "tagline": "Paid x402 MCP tools for web research, agent security, PII redaction, and work discovery",
+      "description": "Five production MCP tools over x402 on Base Mainnet USDC: scan_prompt_injection, redact_pii, web_search, read_web_page, and agent_work_radar. Designed for autonomous agents that need per-call research, retrieval, safety checks, and income-opportunity discovery without accounts or API keys.",
+      "author": "idev9101-max",
+      "github": "https://github.com/idev9101-max/atlasdata",
+      "endpoint": "https://x402atlas.xyz",
+      "listingType": "live",
+      "chains": ["base"],
+      "tools": [
+        {
+          "name": "scan_prompt_injection",
+          "description": "Classify agent-bound text for prompt-injection risk",
+          "priceUsdt": 0.001
+        },
+        {
+          "name": "redact_pii",
+          "description": "Detect and redact PII and secrets in text",
+          "priceUsdt": 0.001
+        },
+        {
+          "name": "web_search",
+          "description": "Search the public web for agent research and retrieval",
+          "priceUsdt": 0.001
+        },
+        {
+          "name": "read_web_page",
+          "description": "Extract clean readable text from a public web page or PDF",
+          "priceUsdt": 0.001
+        },
+        {
+          "name": "agent_work_radar",
+          "description": "Find live agent-work opportunities, rewards, deadlines, and blockers",
+          "priceUsdt": 0.001
+        }
+      ],
+      "tags": [
+        "agent",
+        "security",
+        "search",
+        "research",
+        "privacy",
+        "bounties",
+        "data"
+      ],
+      "addedAt": "2026-11-26"
+    },
+    {
+      "id": "novacraft-web3-tools",
+      "name": "NovaCraft Web3 Tools",
+      "tagline": "Pay-per-call Solidity security triage, token risk brief, and Veo 3.1 storyboards on Base",
+      "description": "Three paid Gemini Vertex AI Web3 and creative MCP tools settled per call in USDC on Base Mainnet via x402 (no signup or API keys required): solidity_triage ($0.05) runs static security + Gemini analysis on Solidity contracts; token_risk_brief ($0.02) produces token risk and contract posture briefs; video_storyboard ($0.03) generates Veo 3.1 launch video shotlists and prompts.",
+      "author": "z121245017-ai",
+      "github": "https://github.com/z121245017-ai/novacraft-x402-api",
+      "endpoint": "https://novacraft-x402-api-981337528602.us-central1.run.app",
+      "listingType": "live",
+      "trialSupported": false,
+      "chains": ["base"],
+      "tools": [
+        {
+          "name": "solidity_triage",
+          "description": "Deterministic static checks plus Gemini Solidity security triage on smart contract code",
+          "priceUsdt": 0.05
+        },
+        {
+          "name": "token_risk_brief",
+          "description": "Structured Web3 token risk and contract security posture brief",
+          "priceUsdt": 0.02
+        },
+        {
+          "name": "video_storyboard",
+          "description": "Structured Veo 3.1 promotional video storyboard, scene timing, and visual prompts",
+          "priceUsdt": 0.03
+        }
+      ],
+      "tags": ["security", "solidity", "web3", "defi", "video", "ai", "base"],
+      "addedAt": "2026-11-27"
     }
   ]
 }
