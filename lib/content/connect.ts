@@ -36,6 +36,10 @@ export function manualSteps(example: Pick<Mcp, "id" | "endpoint">): Step[] {
       code: managedConfig(example),
       lang: "json",
       copy: true,
+      link: {
+        label: "Or add every listed server with one entry",
+        href: "/client/directory-mode",
+      },
     },
     {
       title: "Go live when you trust it",

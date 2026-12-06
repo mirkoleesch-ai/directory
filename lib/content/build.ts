@@ -12,6 +12,11 @@ export const buildGuide: GuideMeta & { lead: string; requires: string } = {
     "Needs Node.js 22 or newer. Everything below runs on testnet first.",
 };
 
+export const pricingLink = {
+  label: "Not sure what to charge? See what listed tools cost",
+  href: "/pricing",
+};
+
 /** The tool definition from the template's src/tools.ts, at a given price. */
 export function toolSample(priceUsdt: number): {
   before: string;

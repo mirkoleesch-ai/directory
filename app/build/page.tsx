@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "@/components/icons";
 import {
   BuildPriceProvider,
   EarningsCalculator,
@@ -11,6 +12,7 @@ import { StepCards } from "@/components/ui/StepCards";
 import {
   buildGuide,
   buildSteps,
+  pricingLink,
   securityNotice,
   templateHandles,
 } from "@/lib/content/build";
@@ -60,6 +62,10 @@ export default function BuildPage() {
               </p>
             </div>
             <StepCards steps={buildSteps} />
+            <Link href={pricingLink.href} className="pm-arrow">
+              {pricingLink.label}
+              <ArrowRight />
+            </Link>
           </div>
         </section>
 

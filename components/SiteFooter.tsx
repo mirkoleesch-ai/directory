@@ -10,6 +10,7 @@ const groups = [
       { href: "/", label: "Browse servers" },
       { href: "/connect", label: "Connect and pay" },
       { href: "/build", label: "Build a server" },
+      { href: "/pricing", label: "What tools cost" },
       { href: "/submit", label: "Submit a listing" },
     ],
   },

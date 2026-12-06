@@ -1,6 +1,6 @@
 import { CAPS, CAP_SETTINGS } from "../caps";
 import { clientChains, clientPaysWith, clientTestnets } from "../chains";
-import { managedConfig, usd } from "../format";
+import { directoryConfig, managedConfig, usd } from "../format";
 import { GITHUB } from "../site";
 import type { FaqItem, GuideMeta, Step } from "./types";
 
@@ -595,6 +595,99 @@ export const clientFeatures: ClientFeature[] = [
       },
     ],
     related: ["security", "chains", "spend-limits"],
+  },
+  {
+    slug: "directory-mode",
+    group: "reach",
+    menuLabel: "Directory mode",
+    menuHint: "One entry for every listed server",
+    metaTitle: "One MCP config entry for every paid MCP tool",
+    title: "Directory mode",
+    summary:
+      "One entry in your MCP config lets your agent search every paid tool listed on PaidMCP, read its schema and pay for a call, inside your caps and never above the listed price.",
+    covers: "one config entry that finds and pays any listed server",
+    headline: ["One entry in your config,", "every listed server."],
+    lead: "Instead of adding servers one by one, add the directory once. Your agent searches the listed tools, sees each price before it calls, and pays from the same wallet with the same caps. Needs paidmcp-client 0.7.0 or newer.",
+    sections: [
+      {
+        heading: "Add it once",
+        paragraphs: [
+          "Put this in your MCP client's config and restart it. Running connect with no endpoint prints the same snippet.",
+        ],
+        code: directoryConfig(),
+        lang: "json",
+        copy: true,
+      },
+      {
+        heading: "Three tools for your agent",
+        paragraphs: [
+          "A newly listed server is reachable without a restart or a new config entry.",
+        ],
+        table: {
+          head: ["Tool", "What it does", "Cost"],
+          rows: [
+            [
+              "search_paid_tools",
+              "searches the listed tools and returns each one's server, price per call and what your caps do with it",
+              "free",
+            ],
+            [
+              "describe_paid_tool",
+              "reads a tool's input schema from its server",
+              "free",
+            ],
+            [
+              "call_paid_tool",
+              "calls the tool and pays for it from your wallet",
+              "the tool's own price",
+            ],
+          ],
+        },
+      },
+      {
+        heading: "Never more than the listed price",
+        paragraphs: [
+          "Every payment goes through the same checks as a single-server entry: the per-call, session and daily caps, the approval prompt and the fixed list of tokens and chains. Directory mode adds three of its own:",
+        ],
+        bullets: [
+          "If a server asks for more than the price its listing shows, the payment is refused and nothing is signed. A tool with no listed price can be called only if it is free.",
+          "A server is reached only if it is in the directory, at the https endpoint listed there.",
+          "One session cap covers every server this entry reaches, where separate run entries have a session cap each. The daily cap is shared by all of them, as always.",
+        ],
+        link: { label: "How the caps work", href: "/client/spend-limits" },
+      },
+      {
+        heading: "Mostly for live mode",
+        paragraphs: [
+          "Listed servers charge real stablecoins. In test mode a server that charges on mainnet is refused with nothing paid, and free trial calls still work.",
+          "The directory is read from paidmcp.dev/directory.json and kept for ten minutes. To use a directory of your own in the same format, pass its https address:",
+        ],
+        code: "npx paidmcp-client directory --url https://your-host/directory.json",
+        lang: "bash",
+      },
+    ],
+    faq: [
+      {
+        question: "Can my agent spend more this way than with one server?",
+        answer: `No. The same caps apply: ${usd(CAPS.perCall)} per call, ${usd(CAPS.session)} per session and ${usd(CAPS.daily)} per day by default, and the session cap is one total across every server the entry reaches.`,
+      },
+      {
+        question: "What if a server charges more than its listing says?",
+        answer:
+          "The payment is refused before anything is signed, and the tool result says why. The listed price is a ceiling in directory mode.",
+      },
+      {
+        question: "Can it reach a server that is not listed?",
+        answer:
+          "No. Directory mode only connects to listed endpoints. For any other server, add it on its own with npx paidmcp-client run <endpoint>.",
+      },
+      {
+        question: "Do my existing server entries still work?",
+        answer:
+          "Yes. Entries that use run are unchanged, and you can keep them next to the directory entry.",
+      },
+    ],
+    related: ["spend-limits", "security", "wallet"],
   },
   {
     slug: "x402-mcp",

@@ -13,10 +13,21 @@ import {
 import {
   buildGuide,
   buildSteps,
+  pricingLink,
   securityNotice,
   templateHandles,
   toolSample,
 } from "./content/build";
+import {
+  outcomeLabel,
+  pricingBands,
+  pricingFaq,
+  pricingFacts,
+  pricingFree,
+  pricingGuide,
+  pricingRules,
+  pricingTopics,
+} from "./content/pricing";
 import { collectionCopy } from "./content/collections";
 import {
   capOutcomeText,
@@ -67,6 +78,7 @@ import {
   type Mcp,
 } from "./format";
 import { draftListing, exampleForm } from "./listing";
+import { survey, topicPrices } from "./pricing";
 import {
   EXAMPLE_LISTING_ID,
   GITHUB,
@@ -109,6 +121,13 @@ function absoluteLink(link: { label: string; href: string }): string {
     : link.href;
   return `[${link.label}](${href})`;
 }
+
+const table = (columns: string[], rows: string[][]) =>
+  [
+    `| ${columns.join(" | ")} |`,
+    `| ${columns.map(() => "---").join(" | ")} |`,
+    ...rows.map((row) => `| ${row.join(" | ")} |`),
+  ].join("\n");
 
 const faqMarkdown = (items: FaqItem[]) =>
   items.map((item) => `**${item.question}** ${item.answer}`).join("\n\n");
@@ -222,6 +241,7 @@ function collectionMarkdown(collection: Collection): string {
 const guideMeta: Record<string, GuideMeta> = {
   connect: connectGuide,
   build: buildGuide,
+  pricing: pricingGuide,
   submit: submitGuide,
 };
 
@@ -290,9 +310,60 @@ const guides: Record<string, () => string> = {
       "## What the template handles",
       bullets(templateHandles),
       `Security notice: ${securityNotice.text} ${securityNotice.href}`,
+      `${pricingLink.label}: ${mdUrl(pricingLink.href)}`,
       `When your server is running, list it: ${mdUrl("/submit")}`,
     );
   },
+
+  pricing: () =>
+    page(
+      pricingGuide.title,
+      pricingGuide.summary,
+      pricingGuide.lead,
+      bullets(
+        pricingFacts(survey).map((fact) => `${fact.label}: ${fact.value}`),
+      ),
+      `## ${pricingBands.heading}`,
+      pricingBands.note(survey),
+      table(
+        pricingBands.columns,
+        survey.bands.map((band) => [
+          band.label,
+          String(band.tools),
+          `${band.share}%`,
+          outcomeLabel[band.outcome],
+        ]),
+      ),
+      ...(topicPrices.length > 0
+        ? [
+            `## ${pricingTopics.heading}`,
+            pricingTopics.note,
+            table(
+              pricingTopics.columns,
+              topicPrices.map((topic) => [
+                `[${topic.label}](${mdUrl(topic.path)})`,
+                String(topic.tools),
+                money(topic.median),
+                topic.low === topic.high
+                  ? money(topic.low)
+                  : `${money(topic.low)} to ${money(topic.high)}`,
+              ]),
+            ),
+          ]
+        : []),
+      "## Pricing your own tool",
+      pricingRules(survey)
+        .map(
+          (rule) =>
+            `**${rule.title}.** ${rule.body}${rule.link ? ` ${absoluteLink(rule.link)}` : ""}`,
+        )
+        .join("\n\n"),
+      `## ${pricingFree.heading}`,
+      bullets(pricingFree.points),
+      "## Questions",
+      faqMarkdown(pricingFaq),
+      `Build a paid server: ${mdUrl("/build")}. Connect with spend caps: ${mdUrl("/connect")}.`,
+    ),
 
   submit: () =>
     page(
