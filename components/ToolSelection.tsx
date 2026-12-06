@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { PaidCall } from "@/components/PaidCall";
 import { PriceRow } from "@/components/ui/PriceRow";
 import { RangeTotal } from "@/components/ui/RangeTotal";
-import { CAPS, callsPerDailyCap, capOutcome } from "@/lib/caps";
+import { CAP_MARKS, CAPS, callsPerDailyCap, capOutcome } from "@/lib/caps";
 import { money, usd, type Tool } from "@/lib/format";
 
 /**
@@ -58,13 +58,18 @@ export function ToolSelectionProvider({
   );
 }
 
-/** Every paid tool with its price. Picking one drives the other islands. */
+/**
+ * Every paid tool with its price, and a mark on the ones the default caps
+ * would stop to ask about or refuse. Picking one drives the other islands.
+ */
 export function ToolList() {
   const { tools, tool, pick } = useSelection();
   return (
     <ul className="pm-stagger border-t border-line">
       {tools.map((item) => {
         const on = item.name === tool.name;
+        const outcome = capOutcome(item.priceUsdt);
+        const mark = CAP_MARKS[outcome];
         return (
           <li key={item.name}>
             <button
@@ -86,6 +91,13 @@ export function ToolList() {
                 }
               />
               <span className="text-sm leading-snug text-muted">
+                {mark ? (
+                  <span
+                    className={`pm-badge mr-2 align-middle ${outcome === "refused" ? "pm-badge-warn" : ""}`}
+                  >
+                    {mark}
+                  </span>
+                ) : null}
                 {item.description}
               </span>
             </button>

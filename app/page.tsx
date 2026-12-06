@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -6,6 +7,7 @@ import {
 } from "@/components/DirectoryBrowser";
 import { Faq } from "@/components/Faq";
 import { HeroInstall } from "@/components/HeroInstall";
+import { CollectionLinks } from "@/components/CollectionLinks";
 import { ArrowRight } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { PaidCall } from "@/components/PaidCall";
@@ -14,6 +16,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { CAPS } from "@/lib/caps";
 import { toCard } from "@/lib/card";
 import { clientTestnets, paymentOptions } from "@/lib/chains";
+import { chainCollections, tagCollections } from "@/lib/collections";
+import { collectionCopy } from "@/lib/content/collections";
 import { home, homeFaq, paidCallSteps } from "@/lib/content/home";
 import { listedChains, mcps, stats } from "@/lib/directory";
 import { money, usd } from "@/lib/format";
@@ -21,11 +25,22 @@ import { pageMetadata } from "@/lib/metadata";
 import { faqSchema, listingIndexSchema, siteSchema } from "@/lib/schema";
 import { SKILL_COMMAND } from "@/lib/site";
 
-export const metadata = pageMetadata({
+const base = pageMetadata({
   path: "/",
   title: home.metaTitle,
   description: home.summary,
 });
+
+export const metadata: Metadata = {
+  ...base,
+  alternates: {
+    ...base.alternates,
+    types: {
+      ...base.alternates?.types,
+      "application/atom+xml": "/feed.xml",
+    },
+  },
+};
 
 const installOptions = [
   ...(SKILL_COMMAND
@@ -184,6 +199,22 @@ export default function HomePage() {
           >
             <DirectoryBrowser cards={cards} chains={listedChains} />
           </Suspense>
+          <div className="mt-12 flex flex-col gap-5 border-t border-line pt-10">
+            <div className="flex flex-col gap-2">
+              <h2 className="pm-h3 text-2xl">
+                {collectionCopy.browse.heading}
+              </h2>
+              <p className="max-w-[60ch] text-15 text-muted">
+                {collectionCopy.browse.note}
+              </p>
+            </div>
+            <CollectionLinks
+              groups={[
+                { label: collectionCopy.byTopic, items: tagCollections },
+                { label: collectionCopy.byChain, items: chainCollections },
+              ]}
+            />
+          </div>
         </div>
       </section>
 

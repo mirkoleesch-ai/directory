@@ -41,6 +41,42 @@ export function capOutcome(pricePerCall: number): CapOutcome {
   return "auto";
 }
 
+/** A short mark for a price list. A tool that is paid automatically has none. */
+export const CAP_MARKS: Record<CapOutcome, string | null> = {
+  auto: null,
+  confirm: "asks first",
+  refused: "over default cap",
+};
+
+const outcomePhrase: Record<CapOutcome, (plural: boolean) => string> = {
+  auto: (plural) => `${plural ? "run" : "runs"} without a prompt`,
+  confirm: (plural) =>
+    `${plural ? "ask" : "asks"} you first (${usd(CAPS.confirmAbove)} or more)`,
+  refused: (plural) =>
+    `${plural ? "are" : "is"} over the ${usd(CAPS.perCall)} per-call cap`,
+};
+
+/** How the default caps treat a server's tool prices, in one sentence. */
+export function capsSummary(prices: number[]): string {
+  const outcomes = prices.map(capOutcome);
+  const groups = (["auto", "confirm", "refused"] as const)
+    .map((outcome) => ({
+      outcome,
+      count: outcomes.filter((item) => item === outcome).length,
+    }))
+    .filter((group) => group.count > 0);
+
+  if (groups.length === 1) {
+    const { outcome, count } = groups[0];
+    const subject = count === 1 ? "this tool" : `all ${count} tools`;
+    return `With the default caps, ${subject} ${outcomePhrase[outcome](count > 1)}.`;
+  }
+  const parts = groups.map(
+    ({ outcome, count }) => `${count} ${outcomePhrase[outcome](count > 1)}`,
+  );
+  return `With the default caps, ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}.`;
+}
+
 /** The caps in one sentence, for FAQs and summaries. */
 export const capsSentence = `${usd(CAPS.perCall)} per call, ${usd(CAPS.session)} per session and ${usd(CAPS.daily)} per day by default, with approval required at ${usd(CAPS.confirmAbove)} or more`;
 

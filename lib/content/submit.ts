@@ -1,3 +1,4 @@
+import { badgeMarkdown } from "../badge";
 import { LIMITS } from "../listing-rules.mjs";
 import { GITHUB } from "../site";
 import type { GuideMeta, Step } from "./types";
@@ -73,3 +74,12 @@ export const ciChecks = [
 
 export const afterMerge =
   "After merge, every listing is re-checked daily. Listings whose endpoint stops responding may be removed.";
+
+/** The README badge every listing gets, at /badge/<id>.svg. */
+export const listingBadgeCopy = {
+  heading: "Show the listing in your README",
+  body: "Every listing has a badge with its lowest price per call. It is rebuilt with the site, so it follows the prices in directory.json, and it links readers to your listing.",
+  markdown: badgeMarkdown("<your-id>"),
+  /** On a listing page, where the snippet carries that listing's id. */
+  maintainer: "Maintain this server? Add the badge to your README.",
+};

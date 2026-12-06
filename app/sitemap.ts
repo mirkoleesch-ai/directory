@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { collections } from "@/lib/collections";
 import { clientFeatures, clientPath } from "@/lib/content/client";
 import { mcps } from "@/lib/directory";
 import { mcpPath } from "@/lib/format";
@@ -27,6 +28,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.8,
       lastModified: mcp.addedAt,
+    })),
+    ...collections.map((collection) => ({
+      url: `${SITE_URL}${collection.path}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+      // A collection changes when a listing joins it.
+      lastModified: collection.mcps
+        .map((mcp) => mcp.addedAt)
+        .sort()
+        .at(-1),
     })),
   ];
 }
