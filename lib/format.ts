@@ -84,6 +84,14 @@ export function managedConfig(mcp: Endpoint): string {
   });
 }
 
+/** Config for directory mode: one entry that reaches every listed server. */
+export function directoryConfig(): string {
+  return clientConfig("paidmcp", {
+    command: "npx",
+    args: ["paidmcp-client", "directory"],
+  });
+}
+
 /** Config for clients that speak x402 themselves. */
 export function nativeConfig(mcp: Endpoint): string {
   return clientConfig(`${serverKey(mcp)}-native`, {
