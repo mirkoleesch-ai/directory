@@ -31,11 +31,14 @@ export function siteSchema(description: string): Schema[] {
   ];
 }
 
-export function listingIndexSchema(mcps: Mcp[]): Schema {
+export function listingIndexSchema(
+  mcps: Mcp[],
+  name = "Paid MCP servers",
+): Schema {
   return {
     "@context": context,
     "@type": "ItemList",
-    name: "Paid MCP servers",
+    name,
     numberOfItems: mcps.length,
     itemListElement: mcps.map((mcp, index) => ({
       "@type": "ListItem",

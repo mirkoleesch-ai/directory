@@ -16,8 +16,8 @@ export function manualSteps(example: Pick<Mcp, "id" | "endpoint">): Step[] {
   return [
     {
       title: "Create a wallet with caps",
-      body: `This writes ~/.paidmcp/config.json with a new seed phrase, test mode on ${clientTestnets()} and your spend caps. The second command shows your EVM and Solana addresses and a balance per chain.`,
-      code: "npx paidmcp-client init\nnpx paidmcp-client wallet",
+      body: `This writes ~/.paidmcp/config.json with a new seed phrase, test mode on ${clientTestnets()} and your spend caps. The second command shows your EVM and Solana addresses and a balance per chain. The third shows which address takes which token, and where to get free test USDC.`,
+      code: "npx paidmcp-client init\nnpx paidmcp-client wallet\nnpx paidmcp-client fund",
       lang: "bash",
       copy: true,
       link: { label: "How the wallet works", href: "/client/wallet" },
@@ -78,6 +78,7 @@ export const guardrailNotes = [
   "A payment that needs approval is shown by your MCP client. If the client cannot show prompts, the payment is refused with an explanation. It is never approved silently.",
   "Caps are reserved before a payment is signed, so parallel calls cannot exceed them.",
   "When a limit stops a call, the tool result says which limit it was.",
+  "`npx paidmcp-client spend` shows what was spent today against the daily cap, and the total for each of the last 14 days.",
   `The client pays only ${clientPaysWith()}, at their official contract addresses (${clientTestnets()} in test mode). A server asking for any other token is refused.`,
 ];
 
@@ -98,6 +99,15 @@ export const capOutcomeText = {
 } as const;
 
 export const connectFaq: FaqItem[] = [
+  {
+    question: "Will a server's prices fit my limits?",
+    answer:
+      "Run npx paidmcp-client doctor <endpoint> before you connect. When the server publishes a price list, it names the tools priced above your per-call cap and the tools that will wait for approval. It calls no tool and pays nothing.",
+  },
+  {
+    question: "The wallet has no funds",
+    answer: `Run npx paidmcp-client fund. It lists each address with the token and chain it takes. In test mode it points to the faucet for free test USDC on ${clientTestnets()}. You never need ETH or SOL: the server's facilitator pays the network fee.`,
+  },
   {
     question: "A call was refused by a limit",
     answer:

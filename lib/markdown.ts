@@ -1,6 +1,15 @@
 import "server-only";
-import { CAP_SETTINGS, capsSentence } from "./caps";
+import { CAP_SETTINGS, capOutcome, capsSentence, capsSummary } from "./caps";
 import { clientTestnets, paymentOptions } from "./chains";
+import {
+  chainCollections,
+  cheapestTools,
+  collections,
+  collectionsFor,
+  getCollection,
+  tagCollections,
+  type Collection,
+} from "./collections";
 import {
   buildGuide,
   buildSteps,
@@ -8,7 +17,9 @@ import {
   templateHandles,
   toolSample,
 } from "./content/build";
+import { collectionCopy } from "./content/collections";
 import {
+  capOutcomeText,
   connectFaq,
   connectGuide,
   guardrailNotes,
@@ -25,6 +36,7 @@ import {
   afterMerge,
   beforeSubmit,
   ciChecks,
+  listingBadgeCopy,
   listingRules,
   submitGuide,
   submitSteps,
@@ -124,8 +136,9 @@ function listingMarkdown(mcp: Mcp): string {
   const kind = isLive(mcp) ? "live" : "PaidMCP example";
   const toolRows = mcp.tools.map(
     (tool) =>
-      `| \`${tool.name}\` | ${money(tool.priceUsdt)} | ${tool.description.replace(/\|/g, "\\|")} |`,
+      `| \`${tool.name}\` | ${money(tool.priceUsdt)} | ${capOutcomeText[capOutcome(tool.priceUsdt)].label} | ${tool.description.replace(/\|/g, "\\|")} |`,
   );
+  const listedIn = collectionsFor(mcp);
 
   return page(
     mcp.name,
@@ -142,10 +155,10 @@ function listingMarkdown(mcp: Mcp): string {
       `Listed: ${formatDate(mcp.addedAt)}`,
     ]),
     "## Tools and prices",
-    "Prices are per call, in US dollars. The amount in the server's 402 response is what is actually charged.",
+    `Prices are per call, in US dollars. The amount in the server's 402 response is what is actually charged. ${capsSummary(mcp.tools.map((tool) => tool.priceUsdt))}`,
     [
-      "| Tool | Price per call | What it does |",
-      "| --- | --- | --- |",
+      "| Tool | Price per call | With the default caps | What it does |",
+      "| --- | --- | --- | --- |",
       ...toolRows,
     ].join("\n"),
     "## Connect",
@@ -158,6 +171,49 @@ function listingMarkdown(mcp: Mcp): string {
     "## Checks",
     endpointChecksNote,
     bullets(endpointChecks),
+    ...(listedIn.length > 0
+      ? ["## Listed in", bullets(listedIn.map(collectionLink))]
+      : []),
+  );
+}
+
+// ---------- tag and chain pages ----------
+
+const collectionLink = (collection: Collection) =>
+  `[${collection.title}](${mdUrl(collection.path)}): ${collection.mcps.length} ${collection.mcps.length === 1 ? "server" : "servers"}`;
+
+const collectionLists = () =>
+  [
+    `### ${collectionCopy.byTopic}`,
+    bullets(tagCollections.map(collectionLink)),
+    `### ${collectionCopy.byChain}`,
+    bullets(chainCollections.map(collectionLink)),
+  ].join("\n\n");
+
+function collectionMarkdown(collection: Collection): string {
+  return page(
+    collection.title,
+    collection.summary,
+    collection.lead,
+    "## Servers",
+    collection.mcps.map(listingLine).join("\n"),
+    `## ${collectionCopy.cheapest.heading}`,
+    collectionCopy.cheapest.note,
+    [
+      "| Tool | Server | Price per call |",
+      "| --- | --- | --- |",
+      ...cheapestTools(collection).map(
+        (tool) =>
+          `| \`${tool.name}\` | [${tool.mcp.name}](${mdUrl(mcpPath(tool.mcp.id))}) | ${money(tool.priceUsdt)} |`,
+      ),
+    ].join("\n"),
+    `## ${collectionCopy.more}`,
+    bullets(
+      collections
+        .filter((other) => other.path !== collection.path)
+        .map(collectionLink),
+    ),
+    `Connect with spend caps: ${mdUrl("/connect")}`,
   );
 }
 
@@ -187,6 +243,8 @@ function homeMarkdown(): string {
       .map((step, index) => `${index + 1}. **${step.title}.** ${step.body}`)
       .join("\n"),
     listingLists(),
+    `## ${collectionCopy.browse.heading}`,
+    collectionLists(),
     "## Guides",
     guideLinks(),
     "## Questions",
@@ -254,6 +312,9 @@ const guides: Record<string, () => string> = {
       "## What CI runs on your PR",
       bullets(ciChecks.map((check) => `\`${check.name}\`: ${check.body}`)),
       afterMerge,
+      `## ${listingBadgeCopy.heading}`,
+      listingBadgeCopy.body,
+      fence(listingBadgeCopy.markdown, "text"),
     ),
 };
 
@@ -357,6 +418,10 @@ export function markdownFor(slug: string[]): string | null {
     const mcp = getMcp(slug[1]);
     return mcp ? listingMarkdown(mcp) : null;
   }
+  if (slug.length === 2 && (slug[0] === "tag" || slug[0] === "chain")) {
+    const collection = getCollection(slug[0], slug[1]);
+    return collection ? collectionMarkdown(collection) : null;
+  }
   return null;
 }
 
@@ -368,6 +433,7 @@ export function markdownPaths(): string[][] {
     ["client"],
     ...clientFeatures.map((feature) => ["client", feature.slug]),
     ...mcps.map((mcp) => ["mcp", mcp.id]),
+    ...collections.map((collection) => [collection.kind, collection.slug]),
   ];
 }
 
@@ -388,9 +454,12 @@ export function llmsTxt(): string {
     featureLinks(),
     `[Changelog](${mdUrl("/changelog")}): ${changelogPage.covers}`,
     listingLists(),
+    `## ${collectionCopy.browse.heading}`,
+    collectionLists(),
     "## Data",
     bullets([
       `[directory.json](${SITE_URL}/directory.json): every listing, tool and price as JSON, plus the chain and token table`,
+      `[feed.xml](${SITE_URL}/feed.xml): an Atom feed of listings, newest first`,
       `[llms-full.txt](${SITE_URL}/llms-full.txt): the guides and every listing in one Markdown file`,
     ]),
     "## Optional",

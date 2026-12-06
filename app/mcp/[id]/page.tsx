@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BadgeImage } from "@/components/BadgeImage";
+import { CollectionLinks } from "@/components/CollectionLinks";
 import { ConnectCard } from "@/components/ConnectCard";
+import { CopyButton } from "@/components/CopyButton";
 import { JsonLd } from "@/components/JsonLd";
 import {
   SampleCall,
@@ -12,8 +15,13 @@ import {
 import { CheckList } from "@/components/ui/CheckList";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { PageHero } from "@/components/ui/PageHero";
+import { badgeMarkdown } from "@/lib/badge";
+import { capsSummary } from "@/lib/caps";
 import { clientChains, paymentOptions } from "@/lib/chains";
+import { collectionsFor, getCollection } from "@/lib/collections";
+import { collectionCopy } from "@/lib/content/collections";
 import { endpointChecks, endpointChecksNote } from "@/lib/content/home";
+import { listingBadgeCopy } from "@/lib/content/submit";
 import { getMcp, mcps, relatedMcps } from "@/lib/directory";
 import {
   connectCommand,
@@ -155,11 +163,23 @@ export default async function McpDetailPage({ params }: PageProps) {
           </ExternalLink>
         </div>
         <ul aria-label="Tags" className="flex flex-wrap gap-2">
-          {mcp.tags.map((tag) => (
-            <li key={tag} className="pm-badge">
-              {tag}
-            </li>
-          ))}
+          {mcp.tags.map((tag) => {
+            const collection = getCollection("tag", tag);
+            return (
+              <li key={tag}>
+                {collection ? (
+                  <Link
+                    href={collection.path}
+                    className="pm-badge transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {tag}
+                  </Link>
+                ) : (
+                  <span className="pm-badge">{tag}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </PageHero>
 
@@ -172,7 +192,7 @@ export default async function McpDetailPage({ params }: PageProps) {
                   <h2 className="pm-h3 text-2xl">Tools and prices</h2>
                   <p className="text-sm text-muted">
                     Pick a tool to replay a call and estimate what it will cost
-                    you.
+                    you. {capsSummary(mcp.tools.map((tool) => tool.priceUsdt))}
                   </p>
                 </div>
                 <ToolList />
@@ -188,6 +208,16 @@ export default async function McpDetailPage({ params }: PageProps) {
                   items={endpointChecks}
                   className="grid gap-x-7 gap-y-3.5 text-sm leading-normal text-muted sm:grid-cols-2"
                 />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line pt-4 text-13 text-muted">
+                  <BadgeImage id={mcp.id} />
+                  <span className="min-w-0 flex-[1_1_220px]">
+                    {listingBadgeCopy.maintainer}
+                  </span>
+                  <CopyButton
+                    text={badgeMarkdown(mcp.id)}
+                    label="Copy Markdown"
+                  />
+                </div>
               </div>
             </div>
 
@@ -230,6 +260,14 @@ export default async function McpDetailPage({ params }: PageProps) {
               </article>
             ))}
           </div>
+          <CollectionLinks
+            groups={[
+              {
+                label: collectionCopy.more,
+                items: collectionsFor(mcp),
+              },
+            ]}
+          />
         </div>
       </section>
     </main>

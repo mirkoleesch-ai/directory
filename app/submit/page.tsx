@@ -1,3 +1,5 @@
+import { BadgeImage } from "@/components/BadgeImage";
+import { CopyButton } from "@/components/CopyButton";
 import { ListingBuilder } from "@/components/ListingBuilder";
 import { CheckList } from "@/components/ui/CheckList";
 import { PageHero } from "@/components/ui/PageHero";
@@ -7,10 +9,12 @@ import {
   afterMerge,
   beforeSubmit,
   ciChecks,
+  listingBadgeCopy,
   submitGuide,
   submitSteps,
 } from "@/lib/content/submit";
 import { pageMetadata } from "@/lib/metadata";
+import { EXAMPLE_LISTING_ID } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/submit",
@@ -69,6 +73,21 @@ export default function SubmitPage() {
             <p className="border-t border-line pt-3.5 text-13 leading-normal text-faint">
               {afterMerge}
             </p>
+          </div>
+          <div className="pm-card flex flex-col gap-4 p-7 lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <h2 className="pm-h3 text-xl">{listingBadgeCopy.heading}</h2>
+              <BadgeImage id={EXAMPLE_LISTING_ID} />
+            </div>
+            <p className="max-w-[70ch] text-15 text-muted">
+              {listingBadgeCopy.body}
+            </p>
+            <pre className="pm-code whitespace-pre-wrap break-all">
+              {listingBadgeCopy.markdown}
+            </pre>
+            <div>
+              <CopyButton text={listingBadgeCopy.markdown} />
+            </div>
           </div>
         </div>
       </section>

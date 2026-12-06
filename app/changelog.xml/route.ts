@@ -1,16 +1,10 @@
 import { getChangelog, versionAnchor } from "@/lib/changelog";
 import { changelogPage } from "@/lib/content/changelog";
 import { SITE_URL } from "@/lib/site";
+import { escapeXml as escape } from "@/lib/xml";
 
 // Next needs a literal here: once a day, as CHANGELOG_REVALIDATE.
 export const revalidate = 86400;
-
-const escape = (text: string) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 
 /** An Atom feed of paidmcp-client releases (those with a release date). */
 export async function GET() {

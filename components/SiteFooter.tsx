@@ -31,6 +31,7 @@ const groups = [
       { href: "/llms.txt", label: "llms.txt" },
       { href: "/llms-full.txt", label: "llms-full.txt" },
       { href: "/directory.json", label: "directory.json" },
+      { href: "/feed.xml", label: "New listings feed" },
     ],
   },
   {

@@ -186,6 +186,22 @@ export const clientFeatures: ClientFeature[] = [
         lang: "text",
       },
       {
+        heading: "See what was spent",
+        paragraphs: [
+          "spend reads the same ledger and prints today's total against the daily cap, what is left of it, and the total for each of the last 14 days, newest first. An amount counts once its payment is signed, on every chain.",
+        ],
+        code: "npx paidmcp-client spend",
+        lang: "bash",
+      },
+      {
+        heading: "Check a server's prices before you connect",
+        paragraphs: [
+          "doctor connects to a server without calling a tool or paying anything. When the server publishes a price list, as servers built from the PaidMCP template do, it names the tools priced above your per-call cap and the tools that will wait for your approval.",
+        ],
+        code: "npx paidmcp-client doctor <endpoint>",
+        lang: "bash",
+      },
+      {
         heading: "Set your own limits",
         paragraphs: [
           "Edit the numbers and restart your MCP client. A research agent that makes many cheap calls might look like this:",
@@ -554,8 +570,10 @@ export const clientFeatures: ClientFeature[] = [
       {
         heading: "Start in test mode",
         paragraphs: [
-          `New wallets start in test mode on ${testnets}. Free test tokens and free-trial listings let you see the whole flow before you fund anything.`,
+          `New wallets start in test mode on ${testnets}. Free test tokens and free-trial listings let you see the whole flow before you spend real money. fund shows which address takes which token on which chain, and in test mode it points to the faucet for free test USDC.`,
         ],
+        code: "npx paidmcp-client fund",
+        lang: "bash",
         link: { label: "Connect step by step", href: "/connect" },
       },
     ],

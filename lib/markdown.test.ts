@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CAP_SETTINGS } from "./caps";
+import { collections } from "./collections";
 import { clientFeatures } from "./content/client";
 import { homeFaq } from "./content/home";
 import { mcps } from "./directory";
@@ -14,9 +15,14 @@ import {
 import { GUIDE_SLUGS, SITE_URL } from "./site";
 
 describe("Markdown pages", () => {
-  it("exist for the home page, every guide, the client pages and every listing", () => {
+  it("exist for the home page, every guide, the client pages, every listing and every collection", () => {
     expect(markdownPaths()).toHaveLength(
-      1 + GUIDE_SLUGS.length + 1 + clientFeatures.length + mcps.length,
+      1 +
+        GUIDE_SLUGS.length +
+        1 +
+        clientFeatures.length +
+        mcps.length +
+        collections.length,
     );
     for (const slug of markdownPaths()) {
       expect(markdownFor(slug), slug.join("/")).toMatch(/^# .+\n\n> /);
@@ -27,6 +33,8 @@ describe("Markdown pages", () => {
     expect(markdownFor(["nope"])).toBeNull();
     expect(markdownFor(["mcp", "nope"])).toBeNull();
     expect(markdownFor(["client", "nope"])).toBeNull();
+    expect(markdownFor(["tag", "nope"])).toBeNull();
+    expect(markdownFor(["chain", "nope"])).toBeNull();
   });
 
   it("carry each client feature's FAQ and code", () => {
@@ -63,6 +71,18 @@ describe("Markdown pages", () => {
     }
   });
 
+  it("list a collection's servers and link the collection from them", () => {
+    for (const collection of collections) {
+      const page = markdownFor([collection.kind, collection.slug]) ?? "";
+      for (const mcp of collection.mcps) {
+        expect(page).toContain(`(${SITE_URL}/mcp/${mcp.id}.md)`);
+        expect(markdownFor(["mcp", mcp.id])).toContain(
+          `(${SITE_URL}${collection.path}.md)`,
+        );
+      }
+    }
+  });
+
   it("list every tool with its price on a listing page", () => {
     const mcp = mcps[0];
     const page = markdownFor(["mcp", mcp.id]) ?? "";
@@ -85,6 +105,9 @@ describe("llms.txt", () => {
       expect(text).toContain(`(${SITE_URL}/client/${feature.slug}.md)`);
     }
     expect(text).toContain(`(${SITE_URL}/changelog.md)`);
+    for (const collection of collections) {
+      expect(text).toContain(`(${SITE_URL}${collection.path}.md)`);
+    }
   });
 
   it("has the llmstxt.org sections in order", () => {
